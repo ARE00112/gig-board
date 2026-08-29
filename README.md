@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Gig Board
 
-## Getting Started
+A freelance gig board. Users post gigs, freelancers apply, and the poster
+accepts one applicant to fill the gig.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Auth**: email/password sign up, log in, log out (Supabase Auth).
+- **CRUD**: create, read, update, and delete gig postings.
+- **Business flow**: post a gig → freelancers apply → the owner reviews
+  applicants and accepts one → the gig moves to "in progress" and the other
+  applications are auto-rejected.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Stack
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Next.js (App Router) + TypeScript + Tailwind CSS, with Supabase for
+authentication and the Postgres database.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Setup
 
-## Learn More
+1. **Create a Supabase project** at [supabase.com](https://supabase.com) (free
+   tier is enough).
+2. In the Supabase dashboard, go to **Authentication → Providers → Email**
+   and turn **off** "Confirm email" (for quick testing without an inbox — you
+   can leave it on if you also handle the confirmation email flow).
+3. In the Supabase dashboard SQL editor, run the contents of
+   [`supabase/schema.sql`](./supabase/schema.sql) to create the `gigs` and
+   `applications` tables and their row-level-security policies.
+4. Copy `.env.local.example` to `.env.local` and fill in your project's URL
+   and anon key (Project Settings → API):
+   ```
+   cp .env.local.example .env.local
+   ```
+5. Install dependencies and run the dev server:
+   ```
+   npm install
+   npm run dev
+   ```
+6. Open [http://localhost:3000](http://localhost:3000).
 
-To learn more about Next.js, take a look at the following resources:
+## Test flow
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Sign up as user A, post a gig.
+2. Sign up as user B (a different browser or an incognito window), open the
+   gig, and apply.
+3. Log back in as user A, open the gig, and accept user B's application —
+   the gig status changes to "in progress".
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project structure
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `app/` — pages (App Router)
+- `lib/actions/` — server actions (auth, gig CRUD, applications)
+- `lib/supabase/` — Supabase client helpers (browser + server)
+- `proxy.ts` — refreshes the Supabase session cookie on each request
+- `supabase/schema.sql` — database schema + RLS policies
