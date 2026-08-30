@@ -9,8 +9,13 @@ create table if not exists gigs (
   description text not null,
   budget numeric,
   status text not null default 'open' check (status in ('open','in_progress','completed')),
+  category text not null default 'general'
+    check (category in ('design','development','writing','marketing','video','data','general')),
   created_at timestamptz not null default now()
 );
+
+create index if not exists gigs_category_idx on gigs (category);
+create index if not exists gigs_status_idx on gigs (status);
 
 create table if not exists applications (
   id uuid primary key default gen_random_uuid(),
@@ -85,3 +90,18 @@ create trigger applications_prevent_reassignment
   before update on applications
   for each row
   execute function prevent_application_reassignment();
+
+-- The applications SELECT policy only lets the applicant or the gig owner
+-- see a given row (by design — application messages are private). That
+-- means a plain count query from an anonymous visitor sees zero rows under
+-- RLS. This function exposes only the aggregate count, not row content, so
+-- the homepage stat can be accurate without opening up private messages.
+create or replace function public.applications_count()
+returns bigint
+language sql
+security definer
+set search_path = public
+stable
+as $$
+  select count(*) from applications;
+$$;

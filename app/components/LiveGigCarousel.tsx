@@ -39,7 +39,7 @@ export function LiveGigCarousel({ gigs }: { gigs: PreviewGig[] }) {
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="absolute inset-0"
           >
-            <span className="inline-flex rounded-full bg-primary/20 px-2.5 py-1 text-xs text-[#8FB4FF]">
+            <span className="inline-flex rounded-full bg-primary/20 px-2.5 py-1 text-xs text-[#C7DDA0]">
               {CATEGORY_LABELS[gig.category]}
             </span>
             <h3 className="mt-3 text-xl font-semibold text-pretty">{gig.title}</h3>

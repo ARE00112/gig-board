@@ -3,9 +3,9 @@ import { createClient } from "@/lib/supabase/server";
 
 export async function Footer() {
   const supabase = await createClient();
-  const [{ count: gigCount }, { count: applicationCount }] = await Promise.all([
+  const [{ count: gigCount }, { data: applicationCount }] = await Promise.all([
     supabase.from("gigs").select("*", { count: "exact", head: true }),
-    supabase.from("applications").select("*", { count: "exact", head: true }),
+    supabase.rpc("applications_count"),
   ]);
 
   return (

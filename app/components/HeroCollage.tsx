@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CATEGORY_LABELS, CATEGORY_THEME, type JobCategory } from "@/lib/categorize";
+import { CATEGORY_LABELS, type JobCategory } from "@/lib/categorize";
 import { formatCurrency, formatDate } from "@/lib/format";
 
 type CollageGig = {
@@ -11,18 +11,23 @@ type CollageGig = {
 };
 
 function Tile({ gig, className }: { gig: CollageGig; className?: string }) {
-  const theme = CATEGORY_THEME[gig.category];
   return (
     <Link
       href={`/gigs/${gig.id}`}
-      className={`group flex flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-br p-4 transition-transform duration-300 hover:-translate-y-1 ${theme.from} ${theme.to} ${className ?? ""}`}
+      className={`group relative flex flex-col justify-end overflow-hidden rounded-2xl p-4 transition-transform duration-300 hover:-translate-y-1 ${className ?? ""}`}
     >
-      <span className={`w-fit rounded-full bg-white/60 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wide ${theme.text}`}>
+      <img
+        src={`https://picsum.photos/seed/${gig.id}/600/750`}
+        alt=""
+        className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+      <span className="relative w-fit rounded-full bg-white/15 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wide text-white ring-1 ring-inset ring-white/25 backdrop-blur-sm">
         {CATEGORY_LABELS[gig.category]}
       </span>
-      <div>
-        <h3 className="text-sm font-bold text-ink group-hover:underline">{gig.title}</h3>
-        <p className="mt-1 text-xs text-ink/60">
+      <div className="relative mt-auto">
+        <h3 className="text-sm font-bold text-white group-hover:underline">{gig.title}</h3>
+        <p className="mt-1 text-xs text-white/70">
           {gig.budget != null ? formatCurrency(gig.budget) : "Budget on request"} · posted {formatDate(gig.created_at)}
         </p>
       </div>

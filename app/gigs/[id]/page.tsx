@@ -9,7 +9,7 @@ import { SubmitButton } from "@/app/components/ui/SubmitButton";
 import { button } from "@/app/components/ui/button-styles";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { categorize } from "@/lib/categorize";
-import { JobSideAnimation } from "@/app/components/JobSideAnimation";
+import { GigHeroPanel } from "@/app/components/GigHeroPanel";
 import { getRole } from "@/lib/role";
 
 export default async function GigDetailPage(props: PageProps<"/gigs/[id]">) {
@@ -51,10 +51,22 @@ export default async function GigDetailPage(props: PageProps<"/gigs/[id]">) {
 
   const category = categorize(gig.title, gig.description);
 
+  const { count: pendingCount } = await supabase
+    .from("applications")
+    .select("*", { count: "exact", head: true })
+    .eq("gig_id", gig.id)
+    .eq("status", "pending");
+
   return (
-    <div className="mx-auto grid max-w-4xl items-start gap-8 lg:grid-cols-[1fr_18rem]">
+    <div className="mx-auto grid max-w-6xl items-start gap-8 lg:grid-cols-2">
       <div className="lg:hidden">
-        <JobSideAnimation category={category} />
+        <GigHeroPanel
+          gigId={gig.id}
+          title={gig.title}
+          category={category}
+          budget={gig.budget}
+          pendingCount={pendingCount ?? 0}
+        />
       </div>
       <div>
       <Card>
@@ -186,7 +198,13 @@ export default async function GigDetailPage(props: PageProps<"/gigs/[id]">) {
       </div>
 
       <div className="hidden lg:sticky lg:top-24 lg:block">
-        <JobSideAnimation category={category} />
+        <GigHeroPanel
+          gigId={gig.id}
+          title={gig.title}
+          category={category}
+          budget={gig.budget}
+          pendingCount={pendingCount ?? 0}
+        />
       </div>
     </div>
   );

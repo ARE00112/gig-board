@@ -1,20 +1,41 @@
 # Gig Board
 
-A freelance gig board. Users post gigs, freelancers apply, and the poster
-accepts one applicant to fill the gig.
+A freelance gig marketplace. Posters describe work and set a budget, seekers
+browse and apply directly, and the poster accepts one applicant to fill the
+gig — no bidding wars, no middlemen.
+
+**Live demo:** _add your deployed URL here_
+
+## Demo accounts
+
+Login is required to post a gig or apply to one. Use these seeded accounts to
+try both sides of the flow (password is the same for all three):
+
+| Role   | Email                          | Password       |
+| ------ | ------------------------------- | -------------- |
+| Poster | `demo.poster@gigboard.test`     | `DemoPass123!` |
+| Seeker | `demo.seeker@gigboard.test`     | `DemoPass123!` |
+| Seeker | `demo.seeker2@gigboard.test`    | `DemoPass123!` |
 
 ## Features
 
-- **Auth**: email/password sign up, log in, log out (Supabase Auth).
+- **Auth**: email/password sign up, log in, log out (Supabase Auth), with a
+  hard poster/seeker role split enforced both in the UI and at the database
+  level via row-level security.
 - **CRUD**: create, read, update, and delete gig postings.
-- **Business flow**: post a gig → freelancers apply → the owner reviews
-  applicants and accepts one → the gig moves to "in progress" and the other
-  applications are auto-rejected.
+- **Business flow**: post a gig → seekers apply directly with a message → the
+  owner reviews applicants and accepts one → the gig moves to "in progress"
+  and the other applications are auto-rejected.
+- **Dashboard**: real-time stats and charts (status breakdowns, monthly
+  trends, category breakdowns) computed from live data, scoped to the
+  logged-in user's own gigs or applications.
+- Browse/search/filter gigs by category and budget, sorted by newest, budget,
+  or fewest applicants.
 
 ## Stack
 
-Next.js (App Router) + TypeScript + Tailwind CSS, with Supabase for
-authentication and the Postgres database.
+Next.js 16 (App Router) + TypeScript + Tailwind CSS v4, with Supabase for
+authentication and the Postgres database, and `motion` for animation.
 
 ## Setup
 
@@ -37,6 +58,12 @@ authentication and the Postgres database.
    npm run dev
    ```
 6. Open [http://localhost:3000](http://localhost:3000).
+7. Optional — seed sample data (requires your anon key to allow sign-ups):
+   ```
+   node scripts/seed.mjs
+   ```
+   This creates the three demo accounts above plus a couple dozen sample gigs
+   and applications so the board isn't empty.
 
 ## Test flow
 

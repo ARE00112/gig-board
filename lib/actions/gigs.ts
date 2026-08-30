@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { categorize } from "@/lib/categorize";
 
 export async function createGig(formData: FormData) {
   const supabase = await createClient();
@@ -14,10 +15,11 @@ export async function createGig(formData: FormData) {
   const title = formData.get("title") as string;
   const description = formData.get("description") as string;
   const budget = Number(formData.get("budget"));
+  const category = categorize(title, description);
 
   const { data, error } = await supabase
     .from("gigs")
-    .insert({ owner_id: user.id, title, description, budget })
+    .insert({ owner_id: user.id, title, description, budget, category })
     .select("id")
     .single();
 
@@ -37,10 +39,11 @@ export async function updateGig(gigId: string, formData: FormData) {
   const title = formData.get("title") as string;
   const description = formData.get("description") as string;
   const budget = Number(formData.get("budget"));
+  const category = categorize(title, description);
 
   await supabase
     .from("gigs")
-    .update({ title, description, budget })
+    .update({ title, description, budget, category })
     .eq("id", gigId);
 
   revalidatePath(`/gigs/${gigId}`);
