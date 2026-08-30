@@ -4,7 +4,7 @@ A freelance gig marketplace. Posters describe work and set a budget, seekers
 browse and apply directly, and the poster accepts one applicant to fill the
 gig — no bidding wars, no middlemen.
 
-**Live demo:** _add your deployed URL here_
+**Live demo:** https://gigboardprodman.vercel.app
 
 ## Demo accounts
 
