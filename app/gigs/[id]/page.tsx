@@ -2,6 +2,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { applyToGig, deleteGig, acceptApplication } from "@/lib/actions/gigs";
+import { Card } from "@/app/components/ui/Card";
+import { StatusBadge } from "@/app/components/ui/StatusBadge";
+import { TextAreaField } from "@/app/components/ui/Field";
+import { SubmitButton } from "@/app/components/ui/SubmitButton";
+import { button } from "@/app/components/ui/button-styles";
+import { formatCurrency, formatDate } from "@/lib/format";
+import { categorize } from "@/lib/categorize";
+import { JobSideAnimation } from "@/app/components/JobSideAnimation";
+import { getRole } from "@/lib/role";
 
 export default async function GigDetailPage(props: PageProps<"/gigs/[id]">) {
   const { id } = await props.params;
@@ -20,6 +29,7 @@ export default async function GigDetailPage(props: PageProps<"/gigs/[id]">) {
   if (!gig) notFound();
 
   const isOwner = user?.id === gig.owner_id;
+  const role = getRole(user);
 
   const { data: applications } = isOwner
     ? await supabase
@@ -39,27 +49,30 @@ export default async function GigDetailPage(props: PageProps<"/gigs/[id]">) {
           .maybeSingle()
       : { data: null };
 
+  const category = categorize(gig.title, gig.description);
+
   return (
-    <div className="mx-auto max-w-2xl">
-      <div className="rounded-lg border border-neutral-200 bg-white p-6">
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-semibold">{gig.title}</h1>
-          <span
-            className={`rounded-full px-2 py-0.5 text-xs ${
-              gig.status === "open"
-                ? "bg-green-100 text-green-800"
-                : gig.status === "in_progress"
-                  ? "bg-amber-100 text-amber-800"
-                  : "bg-neutral-100 text-neutral-600"
-            }`}
-          >
-            {gig.status.replace("_", " ")}
-          </span>
+    <div className="mx-auto grid max-w-4xl items-start gap-8 lg:grid-cols-[1fr_18rem]">
+      <div className="lg:hidden">
+        <JobSideAnimation category={category} />
+      </div>
+      <div>
+      <Card>
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="min-w-0 text-2xl font-semibold tracking-tight text-balance">
+            {gig.title}
+          </h1>
+          <StatusBadge status={gig.status} />
         </div>
+        <p className="mt-1 text-sm text-zinc-400">
+          Posted {formatDate(gig.created_at)}
+        </p>
         {gig.budget != null && (
-          <p className="mt-2 font-medium">${gig.budget}</p>
+          <p className="mt-3 font-medium tabular-nums">
+            {formatCurrency(gig.budget)}
+          </p>
         )}
-        <p className="mt-4 whitespace-pre-wrap text-neutral-700">
+        <p className="mt-4 whitespace-pre-wrap break-words text-zinc-700">
           {gig.description}
         </p>
 
@@ -67,104 +80,114 @@ export default async function GigDetailPage(props: PageProps<"/gigs/[id]">) {
           <div className="mt-6 flex gap-2">
             <Link
               href={`/gigs/${gig.id}/edit`}
-              className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm hover:bg-neutral-50"
+              className={button({ variant: "secondary", size: "sm" })}
             >
               Edit
             </Link>
             <form action={deleteGig.bind(null, gig.id)}>
-              <button
-                type="submit"
-                className="rounded-md border border-red-300 px-3 py-1.5 text-sm text-red-700 hover:bg-red-50"
+              <SubmitButton
+                variant="danger"
+                size="sm"
+                pendingText="Deleting…"
+                confirmMessage="Delete this gig? This can't be undone."
               >
                 Delete
-              </button>
+              </SubmitButton>
             </form>
           </div>
         )}
-      </div>
+      </Card>
 
       {isOwner ? (
-        <div className="mt-8">
-          <h2 className="mb-4 text-lg font-semibold">Applicants</h2>
+        <div className="mt-10">
+          <h2 className="text-lg font-semibold tracking-tight">Applicants</h2>
           {!applications || applications.length === 0 ? (
-            <p className="text-neutral-600">No applications yet.</p>
+            <p className="mt-3 text-zinc-500">No applications yet.</p>
           ) : (
-            <ul className="flex flex-col gap-3">
+            <ul className="mt-4 flex flex-col gap-3">
               {applications.map((app) => (
-                <li
-                  key={app.id}
-                  className="rounded-lg border border-neutral-200 bg-white p-4"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium">
-                      Applicant {app.applicant_id.slice(0, 8)}
-                    </span>
-                    <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-neutral-600">
-                      {app.status}
-                    </span>
-                  </div>
-                  {app.message && (
-                    <p className="mt-2 text-sm text-neutral-700">
-                      {app.message}
-                    </p>
-                  )}
-                  {gig.status === "open" && app.status === "pending" && (
-                    <form
-                      action={acceptApplication.bind(null, gig.id, app.id)}
-                      className="mt-3"
-                    >
-                      <button
-                        type="submit"
-                        className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm text-white hover:bg-neutral-700"
+                <li key={app.id}>
+                  <Card innerClassName="p-5">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="min-w-0 truncate text-sm font-medium">
+                        Applicant {app.applicant_id.slice(0, 8)}
+                      </span>
+                      <StatusBadge status={app.status} />
+                    </div>
+                    {app.message && (
+                      <p className="mt-2 text-sm text-zinc-600 break-words">
+                        {app.message}
+                      </p>
+                    )}
+                    {gig.status === "open" && app.status === "pending" && (
+                      <form
+                        action={acceptApplication.bind(null, gig.id, app.id)}
+                        className="mt-3"
                       >
-                        Accept applicant
-                      </button>
-                    </form>
-                  )}
+                        <SubmitButton size="sm" pendingText="Accepting…">
+                          Accept Applicant
+                        </SubmitButton>
+                      </form>
+                    )}
+                  </Card>
                 </li>
               ))}
             </ul>
           )}
         </div>
       ) : (
-        <div className="mt-8">
-          <h2 className="mb-4 text-lg font-semibold">Apply</h2>
+        <div className="mt-10">
+          <h2 className="text-lg font-semibold tracking-tight">Apply</h2>
           {!user ? (
-            <p className="text-neutral-600">
-              <Link href="/login" className="underline">
-                Log in
+            <p className="mt-3 text-zinc-500">
+              <Link href="/login" className="font-medium text-zinc-900 underline">
+                Log In
               </Link>{" "}
-              to apply for this gig.
+              as a job seeker to apply for this gig.
+            </p>
+          ) : role === "poster" ? (
+            <p className="mt-3 text-zinc-500">
+              Poster accounts can&#8217;t apply to gigs — sign up with a
+              seeker account to apply for work.
             </p>
           ) : myApplication ? (
-            <p className="text-neutral-600">
+            <p className="mt-3 text-zinc-500">
               You applied to this gig. Status:{" "}
-              <span className="font-medium">{myApplication.status}</span>
+              <span className="font-medium text-zinc-900">
+                {myApplication.status}
+              </span>
             </p>
           ) : gig.status !== "open" ? (
-            <p className="text-neutral-600">This gig is no longer open.</p>
+            <p className="mt-3 text-zinc-500">This gig is no longer open.</p>
           ) : (
-            <form
-              action={applyToGig.bind(null, gig.id)}
-              className="flex flex-col gap-3"
-            >
-              <textarea
-                name="message"
-                required
-                rows={4}
-                placeholder="Tell the poster why you're a good fit"
-                className="rounded-md border border-neutral-300 px-3 py-2"
-              />
-              <button
-                type="submit"
-                className="w-fit rounded-md bg-neutral-900 px-4 py-2 text-sm text-white hover:bg-neutral-700"
+            <Card className="mt-4">
+              <form
+                action={applyToGig.bind(null, gig.id)}
+                className="flex flex-col gap-3"
               >
-                Apply
-              </button>
-            </form>
+                <TextAreaField
+                  label="Message"
+                  name="message"
+                  required
+                  rows={4}
+                  placeholder="Tell the poster why you're a good fit…"
+                />
+                <SubmitButton
+                  pendingText="Submitting…"
+                  className="w-fit"
+                >
+                  Submit Application
+                </SubmitButton>
+              </form>
+            </Card>
           )}
         </div>
       )}
+      </div>
+
+      <div className="hidden lg:sticky lg:top-24 lg:block">
+        <JobSideAnimation category={category} />
+      </div>
     </div>
   );
 }

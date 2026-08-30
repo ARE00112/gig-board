@@ -1,26 +1,71 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-archivo);
+  --font-mono: var(--font-plex-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@theme {
+  --color-ink: #0a1727;
+  --color-ink-2: #142438;
+  --color-primary: #1550e0;
+  --color-primary-600: #0f3fb8;
+  --color-primary-tint: #eaf0ff;
+  --color-money: #00875a;
+  --color-money-tint: #e4f6ef;
+  --color-amber: #b26a00;
+  --color-amber-tint: #fdf1dc;
+  --color-canvas: #f1f4f9;
+  --color-border: #dde4ee;
+  --color-border-strong: #c6d3e6;
+  --color-line-soft: #eaeff6;
+  --color-fg-muted: #5c6b80;
+  --color-fg-body: #3d4c60;
+  --color-dot: #b8c4d4;
+}
+
+html {
+  color-scheme: light;
+}
+
+::selection {
+  background-color: #18181b;
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/*
+ * Pure-CSS tabs for the "How It Works" explorer: tabs are real <a href="#id">
+ * fragment links (linkable, crawlable, no JS), panels switch via :target.
+ * The first panel is shown by default when no panel is targeted yet.
+ */
+.tab-panel {
+  display: none;
+}
+.tab-panel:target {
+  display: block;
+}
+.tab-panels:not(:has(.tab-panel:target)) .tab-panel:first-child {
+  display: block;
+}
+
+.explorer:has(#step-post:target) .tab-link[data-tab="step-post"],
+.explorer:not(:has(#step-post:target)):not(:has(#step-apply:target)):not(:has(#step-hire:target))
+  .tab-link[data-tab="step-post"],
+.explorer:has(#step-apply:target) .tab-link[data-tab="step-apply"],
+.explorer:has(#step-hire:target) .tab-link[data-tab="step-hire"] {
+  background-color: var(--color-primary-tint);
+  color: var(--color-primary-600);
+  font-weight: 600;
 }

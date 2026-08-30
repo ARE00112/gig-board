@@ -1,0 +1,49 @@
+import Link from "next/link";
+import { CATEGORY_LABELS, CATEGORY_THEME, type JobCategory } from "@/lib/categorize";
+import { formatCurrency, formatDate } from "@/lib/format";
+
+type CollageGig = {
+  id: string;
+  title: string;
+  budget: number | null;
+  created_at: string;
+  category: JobCategory;
+};
+
+function Tile({ gig, className }: { gig: CollageGig; className?: string }) {
+  const theme = CATEGORY_THEME[gig.category];
+  return (
+    <Link
+      href={`/gigs/${gig.id}`}
+      className={`group flex flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-br p-4 transition-transform duration-300 hover:-translate-y-1 ${theme.from} ${theme.to} ${className ?? ""}`}
+    >
+      <span className={`w-fit rounded-full bg-white/60 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wide ${theme.text}`}>
+        {CATEGORY_LABELS[gig.category]}
+      </span>
+      <div>
+        <h3 className="text-sm font-bold text-ink group-hover:underline">{gig.title}</h3>
+        <p className="mt-1 text-xs text-ink/60">
+          {gig.budget != null ? formatCurrency(gig.budget) : "Budget on request"} · posted {formatDate(gig.created_at)}
+        </p>
+      </div>
+    </Link>
+  );
+}
+
+export function HeroCollage({ gigs }: { gigs: CollageGig[] }) {
+  if (gigs.length === 0) return null;
+  const [a, b, c, d] = gigs;
+
+  return (
+    <div className="grid grid-cols-2 gap-3">
+      <div className="flex flex-col gap-3">
+        {a && <Tile gig={a} className="aspect-[4/5]" />}
+        {c && <Tile gig={c} className="aspect-[4/3]" />}
+      </div>
+      <div className="mt-8 flex flex-col gap-3">
+        {b && <Tile gig={b} className="aspect-[4/3]" />}
+        {d && <Tile gig={d} className="aspect-[4/5]" />}
+      </div>
+    </div>
+  );
+}

@@ -1,57 +1,82 @@
 import Link from "next/link";
 import { signUp } from "@/lib/actions/auth";
+import { Card } from "@/app/components/ui/Card";
+import { Field } from "@/app/components/ui/Field";
+import { SubmitButton } from "@/app/components/ui/SubmitButton";
+import { ErrorBanner } from "@/app/components/ui/ErrorBanner";
+import { IconPost, IconApply } from "@/app/components/icons";
+
+const roleOption =
+  "flex flex-1 cursor-pointer flex-col items-center gap-2 rounded-xl border border-zinc-200 px-4 py-4 text-center transition-colors has-[:checked]:border-zinc-900 has-[:checked]:bg-zinc-50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-zinc-900 has-[:focus-visible]:ring-offset-2";
 
 export default async function SignupPage(props: PageProps<"/signup">) {
-  const { error } = await props.searchParams;
+  const { error, role } = await props.searchParams;
+  const errorMessage = Array.isArray(error) ? error[0] : error;
+  const presetRole = role === "poster" || role === "seeker" ? role : null;
 
   return (
     <div className="mx-auto max-w-sm">
-      <h1 className="mb-6 text-2xl font-semibold">Sign up</h1>
-      {error && (
-        <p className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-          {Array.isArray(error) ? error[0] : error}
-        </p>
-      )}
-      <form action={signUp} className="flex flex-col gap-4">
-        <label className="flex flex-col gap-1 text-sm">
-          Name
-          <input
-            type="text"
-            name="name"
-            required
-            className="rounded-md border border-neutral-300 px-3 py-2"
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          Email
-          <input
+      <h1 className="text-2xl font-semibold tracking-tight">Sign Up</h1>
+      <Card className="mt-6">
+        {errorMessage && <ErrorBanner message={errorMessage} />}
+        <form action={signUp} className="flex flex-col gap-4">
+          <fieldset>
+            <legend className="mb-1.5 text-sm font-medium text-zinc-700">
+              I want to…
+            </legend>
+            <div className="flex gap-3">
+              <label className={roleOption}>
+                <input
+                  type="radio"
+                  name="role"
+                  value="poster"
+                  required
+                  defaultChecked={presetRole === "poster"}
+                  className="sr-only"
+                />
+                <IconPost className="h-5 w-5" />
+                <span className="text-sm font-medium">Post Gigs</span>
+              </label>
+              <label className={roleOption}>
+                <input
+                  type="radio"
+                  name="role"
+                  value="seeker"
+                  required
+                  defaultChecked={presetRole === "seeker"}
+                  className="sr-only"
+                />
+                <IconApply className="h-5 w-5" />
+                <span className="text-sm font-medium">Find Work</span>
+              </label>
+            </div>
+          </fieldset>
+          <Field label="Name" type="text" name="name" required autoComplete="name" />
+          <Field
+            label="Email"
             type="email"
             name="email"
             required
-            className="rounded-md border border-neutral-300 px-3 py-2"
+            autoComplete="email"
+            spellCheck={false}
           />
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          Password
-          <input
+          <Field
+            label="Password"
             type="password"
             name="password"
             required
             minLength={6}
-            className="rounded-md border border-neutral-300 px-3 py-2"
+            autoComplete="new-password"
           />
-        </label>
-        <button
-          type="submit"
-          className="rounded-md bg-neutral-900 px-4 py-2 text-white hover:bg-neutral-700"
-        >
-          Sign up
-        </button>
-      </form>
-      <p className="mt-4 text-sm text-neutral-600">
+          <SubmitButton pendingText="Signing Up…" className="mt-1">
+            Sign Up
+          </SubmitButton>
+        </form>
+      </Card>
+      <p className="mt-4 text-sm text-zinc-500">
         Already have an account?{" "}
-        <Link href="/login" className="underline">
-          Log in
+        <Link href="/login" className="font-medium text-zinc-900 underline">
+          Log In
         </Link>
       </p>
     </div>
