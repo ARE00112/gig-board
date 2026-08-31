@@ -23,7 +23,7 @@ function GalleryTile({ gig, aspect }: { gig: GalleryGig; aspect: string }) {
     >
       <PhotoFallbackPattern category={gig.category} />
       <img
-        src={`https://picsum.photos/seed/${gig.id}/700/900`}
+        src={`/photos/${gig.category}.jpg`}
         alt=""
         className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
       />

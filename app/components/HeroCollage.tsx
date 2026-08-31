@@ -20,7 +20,7 @@ function Tile({ gig, className }: { gig: CollageGig; className?: string }) {
     >
       <PhotoFallbackPattern category={gig.category} />
       <img
-        src={`https://picsum.photos/seed/${gig.id}/600/750`}
+        src={`/photos/${gig.category}.jpg`}
         alt=""
         className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
       />

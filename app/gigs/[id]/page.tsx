@@ -61,7 +61,6 @@ export default async function GigDetailPage(props: PageProps<"/gigs/[id]">) {
     <div className="mx-auto grid max-w-6xl items-start gap-8 lg:grid-cols-2">
       <div className="lg:hidden">
         <GigHeroPanel
-          gigId={gig.id}
           title={gig.title}
           category={category}
           budget={gig.budget}
@@ -199,7 +198,6 @@ export default async function GigDetailPage(props: PageProps<"/gigs/[id]">) {
 
       <div className="hidden lg:sticky lg:top-24 lg:block">
         <GigHeroPanel
-          gigId={gig.id}
           title={gig.title}
           category={category}
           budget={gig.budget}

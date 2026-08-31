@@ -107,6 +107,37 @@ function str(v: string | string[] | undefined): string {
   return typeof v === "string" ? v : "";
 }
 
+// Interleaves items so no two of the same category sit next to each other in
+// the grid — otherwise adjacent same-category cards now share the same
+// locally-hosted photo and look duplicated. Shuffles within each category
+// bucket for variety while keeping the round-robin spread across buckets.
+function interleaveByCategory<T extends { category: string }>(items: T[]): T[] {
+  const buckets = new Map<string, T[]>();
+  for (const item of items) {
+    const arr = buckets.get(item.category) ?? [];
+    arr.push(item);
+    buckets.set(item.category, arr);
+  }
+  const bucketArrays = Array.from(buckets.values()).map((bucket) =>
+    bucket
+      .map((item) => ({ item, sort: Math.random() }))
+      .sort((a, b) => a.sort - b.sort)
+      .map(({ item }) => item),
+  );
+  const result: T[] = [];
+  let remaining = items.length;
+  while (remaining > 0) {
+    for (const bucket of bucketArrays) {
+      const next = bucket.shift();
+      if (next) {
+        result.push(next);
+        remaining--;
+      }
+    }
+  }
+  return result;
+}
+
 const PAGE_SIZE = 24;
 
 export default async function HomePage(props: PageProps<"/">) {
@@ -189,6 +220,8 @@ export default async function HomePage(props: PageProps<"/">) {
     );
   }
 
+  const displayGigs = interleaveByCategory(visibleGigs);
+
   const activeCategories = FILTERABLE_CATEGORIES.filter(
     (category) => (categoryCounts.get(category) ?? 0) > 0,
   );
@@ -218,8 +251,8 @@ export default async function HomePage(props: PageProps<"/">) {
         <HeroCursorGlow />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
         <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-center">
-        <div>
-          <FadeUp>
+        <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
+          <FadeUp className="flex flex-col items-center text-center lg:items-start lg:text-left">
             <h1 className="text-pretty font-display text-4xl font-bold tracking-tight sm:text-5xl">
               <span className="text-[#A3C765]">Real Gigs.</span>{" "}
               <span className="text-white">Real Freelancers.</span>
@@ -231,7 +264,7 @@ export default async function HomePage(props: PageProps<"/">) {
 
             {user ? (
               (role === "poster" || role === "seeker") && (
-                <div className="mt-10 flex flex-wrap gap-3">
+                <div className="mt-10 flex flex-wrap justify-center gap-3 lg:justify-start">
                   {role === "poster" ? (
                     <Link href="/gigs/new" className={button({ variant: "light" })}>
                       Post a Gig
@@ -244,7 +277,7 @@ export default async function HomePage(props: PageProps<"/">) {
                 </div>
               )
             ) : (
-              <div className="mt-10 flex flex-wrap gap-3">
+              <div className="mt-10 flex flex-wrap justify-center gap-3 lg:justify-start">
                 <Link href="/signup?role=poster" className={button({ variant: "light" })}>
                   Hire a Freelancer
                 </Link>
@@ -258,7 +291,7 @@ export default async function HomePage(props: PageProps<"/">) {
             )}
           </FadeUp>
 
-          <FadeUp delay={0.15} className="mt-16 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/50">
+          <FadeUp delay={0.15} className="mt-16 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-white/50 lg:justify-start">
             <span>
               <span className="font-mono font-semibold text-[#A3C765]">{formatRoundedPlus(totalCount)}</span> gigs posted
             </span>
@@ -367,7 +400,7 @@ export default async function HomePage(props: PageProps<"/">) {
             </Card>
           ) : (
             <ul className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {visibleGigs.map((gig, index) => {
+              {displayGigs.map((gig, index) => {
                 const category = gig.category as JobCategory;
                 const pending = pendingCountByGig.get(gig.id) ?? 0;
 
