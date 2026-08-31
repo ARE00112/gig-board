@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CATEGORY_LABELS, CATEGORY_PHOTO_FALLBACK, type JobCategory } from "@/lib/categorize";
 import { PhotoFallbackPattern } from "@/app/components/PhotoFallbackPattern";
+import { gigPhotoUrl } from "@/lib/photos";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { StatusBadge } from "@/app/components/ui/StatusBadge";
 
@@ -38,7 +39,7 @@ export function GigPhotoCard({
     >
       <PhotoFallbackPattern category={category} />
       <img
-        src={`/photos/${category}.jpg`}
+        src={gigPhotoUrl(category, gig.id)}
         alt=""
         className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-110"
       />

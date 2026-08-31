@@ -1,13 +1,16 @@
 import { CATEGORY_LABELS, CATEGORY_PHOTO_FALLBACK, type JobCategory } from "@/lib/categorize";
 import { PhotoFallbackPattern } from "@/app/components/PhotoFallbackPattern";
 import { formatCurrency } from "@/lib/format";
+import { gigPhotoUrl } from "@/lib/photos";
 
 export function GigHeroPanel({
+  gigId,
   title,
   category,
   budget,
   pendingCount,
 }: {
+  gigId: string;
   title: string;
   category: JobCategory;
   budget: number | null;
@@ -28,7 +31,7 @@ export function GigHeroPanel({
     >
       <PhotoFallbackPattern category={category} />
       <img
-        src={`/photos/${category}.jpg`}
+        src={gigPhotoUrl(category, gigId)}
         alt=""
         className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-105"
       />

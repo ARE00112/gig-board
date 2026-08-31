@@ -343,7 +343,7 @@ export default async function HomePage(props: PageProps<"/">) {
           </button>
         </form>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-sm sm:justify-start">
           <span className="text-fg-muted">Hot right now</span>
           {activeCategories.slice(0, 5).map((category) => (
             <Link
@@ -357,7 +357,7 @@ export default async function HomePage(props: PageProps<"/">) {
         </div>
 
         <div className="mt-8">
-          <div className="mb-4 flex flex-wrap items-center gap-3">
+          <div className="mb-4 flex flex-col items-center gap-3 text-center sm:flex-row sm:items-center sm:text-left">
             <div>
               <h2 className="font-display text-lg font-bold">
                 {totalMatches.toLocaleString("en-US")} {totalMatches === 1 ? "Gig" : "Gigs"} Found
@@ -368,7 +368,7 @@ export default async function HomePage(props: PageProps<"/">) {
                   : `Showing ${visibleGigs.length ? from + 1 : 0}–${from + visibleGigs.length} of ${totalMatches.toLocaleString("en-US")}`}
               </p>
             </div>
-            <div className="ml-auto flex flex-wrap items-center gap-2 text-sm">
+            <div className="flex flex-wrap items-center justify-center gap-2 text-sm sm:ml-auto sm:justify-start">
               <span className="text-fg-muted">Sort</span>
               {SORTS.map((option) => (
                 <Link
@@ -415,7 +415,7 @@ export default async function HomePage(props: PageProps<"/">) {
           )}
 
           {totalPages > 1 && (
-            <div className="mt-6 flex items-center justify-between gap-3 text-sm">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-sm sm:justify-between">
               {page > 1 ? (
                 <Link
                   href={buildQuery(sp, { page: String(page - 1) })}
@@ -454,8 +454,12 @@ export default async function HomePage(props: PageProps<"/">) {
       </section>
 
       <section className="mt-20">
-        <h2 className="font-display text-2xl font-bold tracking-tight">Browse by Category</h2>
-        <p className="mt-1 text-fg-muted">Live counts, updated as gigs are posted.</p>
+        <h2 className="text-center font-display text-2xl font-bold tracking-tight sm:text-left">
+          Browse by Category
+        </h2>
+        <p className="mt-1 text-center text-fg-muted sm:text-left">
+          Live counts, updated as gigs are posted.
+        </p>
         <div className="mt-6 flex gap-4 overflow-x-auto pb-2">
           {activeCategories.map((category) => {
             const theme = CATEGORY_THEME[category];

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CATEGORY_LABELS, CATEGORY_PHOTO_FALLBACK, type JobCategory } from "@/lib/categorize";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { PhotoFallbackPattern } from "@/app/components/PhotoFallbackPattern";
+import { gigPhotoUrl } from "@/lib/photos";
 
 type CollageGig = {
   id: string;
@@ -20,7 +21,7 @@ function Tile({ gig, className }: { gig: CollageGig; className?: string }) {
     >
       <PhotoFallbackPattern category={gig.category} />
       <img
-        src={`/photos/${gig.category}.jpg`}
+        src={gigPhotoUrl(gig.category, gig.id)}
         alt=""
         className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
       />
