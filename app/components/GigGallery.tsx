@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CATEGORY_LABELS, type JobCategory } from "@/lib/categorize";
+import { CATEGORY_LABELS, CATEGORY_PHOTO_FALLBACK, type JobCategory } from "@/lib/categorize";
 import { formatCurrency, formatDate } from "@/lib/format";
 
 type GalleryGig = {
@@ -14,10 +14,11 @@ const ASPECTS = ["aspect-[4/5]", "aspect-[4/3]", "aspect-[4/3]", "aspect-[4/5]",
 const OFFSETS = ["", "mt-10", "mt-4"];
 
 function GalleryTile({ gig, aspect }: { gig: GalleryGig; aspect: string }) {
+  const fallback = CATEGORY_PHOTO_FALLBACK[gig.category];
   return (
     <Link
       href={`/gigs/${gig.id}`}
-      className={`group relative flex flex-col justify-end overflow-hidden rounded-2xl p-5 transition-transform duration-300 hover:-translate-y-1 ${aspect}`}
+      className={`group relative flex flex-col justify-end overflow-hidden rounded-2xl bg-gradient-to-br ${fallback.from} ${fallback.to} p-5 transition-transform duration-300 hover:-translate-y-1 ${aspect}`}
     >
       <img
         src={`https://picsum.photos/seed/${gig.id}/700/900`}

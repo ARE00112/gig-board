@@ -1,4 +1,4 @@
-import { CATEGORY_LABELS, type JobCategory } from "@/lib/categorize";
+import { CATEGORY_LABELS, CATEGORY_PHOTO_FALLBACK, type JobCategory } from "@/lib/categorize";
 import { formatCurrency } from "@/lib/format";
 
 export function GigHeroPanel({
@@ -21,9 +21,12 @@ export function GigHeroPanel({
         ? { label: "Moderate Competition", color: "text-amber-300", bar: "bg-amber-400" }
         : { label: "High Competition", color: "text-red-300", bar: "bg-red-400" };
   const filled = Math.min(6, pendingCount + 1);
+  const fallback = CATEGORY_PHOTO_FALLBACK[category];
 
   return (
-    <div className="group relative h-72 overflow-hidden rounded-2xl lg:h-[32rem]">
+    <div
+      className={`group relative h-72 overflow-hidden rounded-2xl bg-gradient-to-br ${fallback.from} ${fallback.to} lg:h-[32rem]`}
+    >
       <img
         src={`https://picsum.photos/seed/${gigId}/900/1200`}
         alt=""

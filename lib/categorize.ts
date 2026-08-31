@@ -60,6 +60,18 @@ export const CATEGORY_THEME: Record<JobCategory, { from: string; to: string; tex
   general: { from: "from-zinc-100", to: "to-zinc-50", text: "text-zinc-500" },
 };
 
+// Dark gradient shown behind gig photos, visible while the photo loads and
+// as a graceful fallback if the third-party photo host is unreachable.
+export const CATEGORY_PHOTO_FALLBACK: Record<JobCategory, { from: string; to: string }> = {
+  design: { from: "from-fuchsia-900", to: "to-purple-950" },
+  development: { from: "from-sky-900", to: "to-blue-950" },
+  writing: { from: "from-amber-900", to: "to-orange-950" },
+  marketing: { from: "from-rose-900", to: "to-red-950" },
+  video: { from: "from-violet-900", to: "to-purple-950" },
+  data: { from: "from-teal-900", to: "to-cyan-950" },
+  general: { from: "from-zinc-800", to: "to-zinc-950" },
+};
+
 export const FILTERABLE_CATEGORIES: JobCategory[] = [
   "development",
   "design",

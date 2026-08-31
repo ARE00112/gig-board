@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CATEGORY_LABELS, type JobCategory } from "@/lib/categorize";
+import { CATEGORY_LABELS, CATEGORY_PHOTO_FALLBACK, type JobCategory } from "@/lib/categorize";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { StatusBadge } from "@/app/components/ui/StatusBadge";
 
@@ -28,11 +28,12 @@ export function GigPhotoCard({
         ? { label: "Moderate Competition", color: "text-amber-300", bar: "bg-amber-400" }
         : { label: "High Competition", color: "text-red-300", bar: "bg-red-400" };
   const filled = Math.min(6, pending + 1);
+  const fallback = CATEGORY_PHOTO_FALLBACK[category];
 
   return (
     <Link
       href={`/gigs/${gig.id}`}
-      className="group relative block aspect-[3/4] w-full overflow-hidden rounded-[1.75rem] bg-ink shadow-[0_1px_3px_rgba(10,23,39,0.2)] transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:z-10 hover:scale-[1.04] hover:shadow-[0_20px_40px_rgba(10,23,39,0.4)]"
+      className={`group relative block aspect-[3/4] w-full overflow-hidden rounded-[1.75rem] bg-gradient-to-br ${fallback.from} ${fallback.to} shadow-[0_1px_3px_rgba(10,23,39,0.2)] transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:z-10 hover:scale-[1.04] hover:shadow-[0_20px_40px_rgba(10,23,39,0.4)]`}
     >
       <img
         src={`https://picsum.photos/seed/${gig.id}/600/800`}
