@@ -107,33 +107,34 @@ function str(v: string | string[] | undefined): string {
   return typeof v === "string" ? v : "";
 }
 
-// Interleaves items so no two of the same category sit next to each other in
-// the grid — otherwise adjacent same-category cards now share the same
-// locally-hosted photo and look duplicated. Shuffles within each category
-// bucket for variety while keeping the round-robin spread across buckets.
-function interleaveByCategory<T extends { category: string }>(items: T[]): T[] {
-  const buckets = new Map<string, T[]>();
-  for (const item of items) {
-    const arr = buckets.get(item.category) ?? [];
-    arr.push(item);
-    buckets.set(item.category, arr);
-  }
-  const bucketArrays = Array.from(buckets.values()).map((bucket) =>
-    bucket
-      .map((item) => ({ item, sort: Math.random() }))
-      .sort((a, b) => a.sort - b.sort)
-      .map(({ item }) => item),
-  );
+// Places items into the grid so no two of the same category land directly
+// beside each other OR directly above/below each other (checked against the
+// widest layout, 3 columns) — otherwise same-category cards now share the
+// same locally-hosted photo and look duplicated. Greedy placement: shuffles
+// the pool, then for each slot picks the first remaining item that doesn't
+// clash with its left or above neighbor, relaxing the constraint only if no
+// such item is left (unavoidable once one category dominates the page).
+function interleaveByCategory<T extends { category: string }>(items: T[], columns = 3): T[] {
+  const pool = items
+    .map((item) => ({ item, sort: Math.random() }))
+    .sort((a, b) => a.sort - b.sort)
+    .map(({ item }) => item);
+
   const result: T[] = [];
-  let remaining = items.length;
-  while (remaining > 0) {
-    for (const bucket of bucketArrays) {
-      const next = bucket.shift();
-      if (next) {
-        result.push(next);
-        remaining--;
-      }
-    }
+  while (pool.length > 0) {
+    const position = result.length;
+    const col = position % columns;
+    const leftCategory = col > 0 ? result[position - 1].category : null;
+    const aboveCategory = position >= columns ? result[position - columns].category : null;
+
+    let index = pool.findIndex(
+      (item) => item.category !== leftCategory && item.category !== aboveCategory,
+    );
+    if (index === -1) index = pool.findIndex((item) => item.category !== leftCategory);
+    if (index === -1) index = 0;
+
+    result.push(pool[index]);
+    pool.splice(index, 1);
   }
   return result;
 }
