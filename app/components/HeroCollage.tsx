@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CATEGORY_LABELS, CATEGORY_PHOTO_FALLBACK, type JobCategory } from "@/lib/categorize";
 import { formatCurrency, formatDate } from "@/lib/format";
+import { PhotoFallbackPattern } from "@/app/components/PhotoFallbackPattern";
 
 type CollageGig = {
   id: string;
@@ -17,6 +18,7 @@ function Tile({ gig, className }: { gig: CollageGig; className?: string }) {
       href={`/gigs/${gig.id}`}
       className={`group relative flex flex-col justify-end overflow-hidden rounded-2xl bg-gradient-to-br ${fallback.from} ${fallback.to} p-4 transition-transform duration-300 hover:-translate-y-1 ${className ?? ""}`}
     >
+      <PhotoFallbackPattern category={gig.category} />
       <img
         src={`https://picsum.photos/seed/${gig.id}/600/750`}
         alt=""

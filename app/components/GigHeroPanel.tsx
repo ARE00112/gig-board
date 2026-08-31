@@ -1,4 +1,5 @@
 import { CATEGORY_LABELS, CATEGORY_PHOTO_FALLBACK, type JobCategory } from "@/lib/categorize";
+import { PhotoFallbackPattern } from "@/app/components/PhotoFallbackPattern";
 import { formatCurrency } from "@/lib/format";
 
 export function GigHeroPanel({
@@ -27,6 +28,7 @@ export function GigHeroPanel({
     <div
       className={`group relative h-72 overflow-hidden rounded-2xl bg-gradient-to-br ${fallback.from} ${fallback.to} lg:h-[32rem]`}
     >
+      <PhotoFallbackPattern category={category} />
       <img
         src={`https://picsum.photos/seed/${gigId}/900/1200`}
         alt=""

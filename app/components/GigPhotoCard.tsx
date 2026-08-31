@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CATEGORY_LABELS, CATEGORY_PHOTO_FALLBACK, type JobCategory } from "@/lib/categorize";
+import { PhotoFallbackPattern } from "@/app/components/PhotoFallbackPattern";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { StatusBadge } from "@/app/components/ui/StatusBadge";
 
@@ -35,6 +36,7 @@ export function GigPhotoCard({
       href={`/gigs/${gig.id}`}
       className={`group relative block aspect-[3/4] w-full overflow-hidden rounded-[1.75rem] bg-gradient-to-br ${fallback.from} ${fallback.to} shadow-[0_1px_3px_rgba(10,23,39,0.2)] transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:z-10 hover:scale-[1.04] hover:shadow-[0_20px_40px_rgba(10,23,39,0.4)]`}
     >
+      <PhotoFallbackPattern category={category} />
       <img
         src={`https://picsum.photos/seed/${gig.id}/600/800`}
         alt=""
