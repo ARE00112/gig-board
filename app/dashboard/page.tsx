@@ -88,7 +88,7 @@ export default async function DashboardPage() {
 
     return (
       <div>
-        <div className="mb-6 flex items-center justify-between gap-3">
+        <div className="mb-6 flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
           <h1 className="text-xl font-semibold tracking-tight">My Gigs</h1>
           <Link href="/gigs/new" className={button({ size: "sm" })}>
             Post a Gig
@@ -207,7 +207,7 @@ export default async function DashboardPage() {
 
   return (
     <div>
-      <h1 className="mb-6 text-xl font-semibold tracking-tight">My Applications</h1>
+      <h1 className="mb-6 text-center text-xl font-semibold tracking-tight sm:text-left">My Applications</h1>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <StatTile value={totalApplications.toLocaleString("en-US")} label="Applications Sent" accent />

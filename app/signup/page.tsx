@@ -45,7 +45,7 @@ export default async function SignupPage(props: PageProps<"/signup">) {
 
       <div className="flex flex-col items-center justify-center px-6 py-16 sm:px-10">
       <div className="w-full max-w-sm">
-      <h1 className="text-2xl font-semibold tracking-tight">Sign Up</h1>
+      <h1 className="text-center text-2xl font-semibold tracking-tight">Sign Up</h1>
       <Card className="mt-6">
         {errorMessage && <ErrorBanner message={errorMessage} />}
         <form action={signUp} className="flex flex-col gap-4">
@@ -102,7 +102,7 @@ export default async function SignupPage(props: PageProps<"/signup">) {
           </SubmitButton>
         </form>
       </Card>
-      <p className="mt-4 text-sm text-fg-muted">
+      <p className="mt-4 text-center text-sm text-fg-muted">
         Already have an account?{" "}
         <Link href="/login" className="font-medium text-ink underline">
           Log In

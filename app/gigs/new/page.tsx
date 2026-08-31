@@ -47,7 +47,7 @@ export default async function NewGigPage(props: PageProps<"/gigs/new">) {
 
       <div className="flex flex-col items-center justify-center px-6 py-16 sm:px-10">
         <div className="w-full max-w-sm">
-          <h1 className="text-2xl font-semibold tracking-tight">Post a Gig</h1>
+          <h1 className="text-center text-2xl font-semibold tracking-tight">Post a Gig</h1>
           <Card className="mt-6">
             {errorMessage && <ErrorBanner message={errorMessage} />}
             <form action={createGig} className="flex flex-col gap-4">
